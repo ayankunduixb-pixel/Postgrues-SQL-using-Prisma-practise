@@ -95,6 +95,6 @@ Defined in `server/prisma/schema.prisma`:
 
 ## Companion Docs in This Repo
 
-- **[LEARNING.md](./LEARNING.md)** — Everything learned in this course (ESM, Express MVC, Prisma 7, relations, queries, and real bugs solved).
-- **[REST_APIS.md](./REST_APIS.md)** — Endpoint-by-endpoint guide with HTTP methods, sample requests, responses, and edge-case notes.
-- **[INTERVIEW_QUESTIONS.md](./INTERVIEW_QUESTIONS.md)** — Top 20 backend/PostgreSQL/Prisma/Express interview questions & answers for job prep.
+- **[LEARNING.md](./server/LEARNING.md)** — Everything learned in this course (ESM, Express MVC, Prisma 7, relations, queries, and real bugs solved).
+- **[REST_APIS.md](./server/REST_APIS.md)** — Endpoint-by-endpoint guide with HTTP methods, sample requests, responses, and edge-case notes.
+- **[INTERVIEW_QUESTIONS.md](./server/INTERVIEW_QUESTIONS.md)** — Top 20 backend/PostgreSQL/Prisma/Express interview questions & answers for job prep.
