@@ -100,3 +100,143 @@ export const deleteProduct = async (req,res) => {
         return res.status(500).json("failed to delete product")
 
     }}
+
+
+    export const filterProduct = async (req,res) => {
+        try {
+            const minPrice = Number(req.query.price) || 0;
+            const page = Number(req.query.page) || 1;
+            const limit = Number(req.query.limit) || 6;
+            const products = await prisma.product.findMany({
+                where:{
+                    price:{
+                        gte : minPrice
+                    },    
+                },
+                orderBy:{
+                    price:"asc"
+                },
+                skip:(page-1)*limit,
+                take:limit
+            })
+            return res.status(200).json(products)         
+        } catch (error) {
+            console.log(error)
+            return res.status(500).json({message:"failed to filter product"})
+        }
+    }
+
+
+
+    export const createCategory = async (req,res) => {
+        try {
+            const {name} = req.body
+            if(!name){
+                return res.status(400).json({message:"Category Name is required"})
+            }
+            const category = await prisma.category.create({
+                data:{name}
+            })
+            return res.status(201).json({message:"Category added" , category})
+        } catch (error) {
+            console.log(error)
+            return res.status(500).json({message:"Failed to Add Category"})
+        }
+    }
+
+    export const updateProductCategories = async (req,res) => {
+        try {
+            const {productId, categoryIds} = req.body
+             if(!productId || !categoryIds){
+                return res.status(400).json({message:"CategoryIds and ProductId are required"})
+            }
+
+            const product = await prisma.product.update({
+                where:{
+                    id:Number(productId)
+                },
+                data:{
+                    categories:{
+                    connect: categoryIds.map((id)=>({
+                        id:Number(id)
+                    }))
+                }
+                },
+                include:{
+                    categories:true
+                }
+
+            })
+            return res.status(200).json(product)
+        } catch (error) {
+            console.log(error)
+             return res.status(500).json({message:"Failed to update product's categories"})
+        }
+    }
+
+    export const getProductStats = async (req,res) => {
+        try {
+            const stats = await prisma.product.aggregate({
+                _count:{
+                    id:true
+                },
+                _avg:{
+                    price:true
+                },
+                _max:{
+                    price:true
+                },
+                _min:{
+                    price:true
+                },
+                _sum:{
+                    price:true
+                }
+            })
+            return res.status(200).json(stats)
+        } catch (error) {
+            console.log(error)
+            return res.status(500).json({message:"failed to fetch stats"})
+        }
+    }
+
+
+    export const groupByPrice = async (req,res) => {
+        try {
+            const result = await prisma.product.groupBy({
+                by:["price"],
+                _count:{
+                    id:true
+                },
+                orderBy:{
+                    price:"asc"
+                }
+            })
+
+            return res.status(200).json(result)
+        } catch (error) {
+            console.log(error)
+            return res.status(500).json({message:"failed to fetch results"})
+        }
+    }
+
+    export const searchProduct = async (req,res) => {
+        try {
+            const {name} = req.query;
+            if(!name || !name.trim()){
+                return res.status(400).json({message:"Product name is required"})
+            }
+            const products = await prisma.product.findMany({
+                where:{
+                    name:{
+                        contains:name.trim(),
+                        mode:"insensitive"
+                    }
+                }
+            })
+            return res.status(200).json(products)
+        } catch (error) {
+            console.log(error)
+            return res.status(500).json({message:"failed to search products"})
+        }
+    }
