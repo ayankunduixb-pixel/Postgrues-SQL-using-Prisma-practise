@@ -1,0 +1,102 @@
+import { prisma } from "../configs/db.js"
+
+
+export const createProduct = async (req,res) => {
+    try {
+        const {name,price} = req.body
+
+        if(!name || price === undefined){
+            return res.status(400).json({message:"name and price are required"})
+        }
+
+        const product = await prisma.product.create({
+            data:{
+                name,
+                price:Number(price)
+            }
+        })
+        return res.status(201).json(product)
+    } catch (error) {
+        console.log(error)
+        return res.status(500).json({message:"create product error"})
+    }
+}
+
+
+
+export const getProducts = async (req,res) => {
+    try {
+        const products = await prisma.product.findMany()
+
+        return res.status(200).json(products)
+    } catch (error) {
+        console.log(error)
+        return res.status(500).json("failed to get products")
+
+    }
+}
+
+
+export const getproductById = async (req,res) => {
+    try {
+        const id = Number(req.params.id)
+
+        const product = await prisma.product.findUnique({
+            where:{
+                id
+            }
+        })
+        if(!product){
+            return res.status(400).json({message:"product not found"})
+        }
+        return res.status(200).json(product)
+    } catch (error) {
+        console.log(error)
+         return res.status(500).json("failed to get product")
+    }
+}
+
+
+export const updateProduct = async (req,res) => {
+    try {
+        const id = Number(req.params.id)
+        const {name, price} = req.body
+
+        const product = await prisma.product.update({
+            where:{id},
+            data:{
+                name , price: price === undefined ? undefined :Number(price)
+            }
+        })
+
+        return res.status(200).json({message:"product updated" , product})
+    } catch (error) {
+        console.log(error)
+        if(error.code === "P2025"){
+           return res.status(500).json("product not found")
+        }
+        return res.status(500).json("failed to update product")
+    }
+}
+
+
+export const deleteProduct = async (req,res) => {
+    try {
+        const id = Number(req.params.id)
+
+        const product = await prisma.product.delete({
+            where:{id}
+        })
+
+        return res.status(200).json({
+            message:"product deleted" , product
+        })
+
+    } catch (error) {
+        console.log(error)
+        if(error.code === "P2025"){
+           return res.status(500).json("product not found")
+        }
+        return res.status(500).json("failed to delete product")
+
+    }}

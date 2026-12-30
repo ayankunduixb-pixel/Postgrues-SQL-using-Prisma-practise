@@ -11,13 +11,20 @@ model product {
   id Int @id @default(autoincrement())
   name String
   price Float
-  categories Category[]
   createdAt DateTime @default(now())
-  @@index([name])
 }
 
-model Category {
-  id       Int       @id @default(autoincrement())
-  name     String    @unique
-  products product[]
+model User {
+  id String @id @default(cuid())
+  name String
+  email String @unique
+  age Int?
+  order Order[]
+}
+
+model Order {
+  id String @id @default(uuid())
+  total Float
+  userId String
+  user User @relation(fields:[userId] , references:[id] )
 }
